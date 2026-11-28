@@ -1,3 +1,6 @@
 # DVC hashes raw bytes, so force LF: a Windows CRLF checkout would change every hash.
 # See https://doc.dvc.org/user-guide/upgrade
 *.csv text eol=lf
+# Shell scripts run inside Linux containers; a CRLF shebang fails with
+# "cannot execute: required file not found".
+*.sh text eol=lf

@@ -5,7 +5,7 @@ Run it with `make bench`. Plumbing for the output is at the bottom of the file.
 
 from __future__ import annotations
 
-import statistics  # noqa: F401 -- you need it in Exercise 3
+import statistics
 import time
 from typing import Any
 
@@ -41,19 +41,32 @@ def online_score(client: Any, frame: pd.DataFrame, url: str = "/predict") -> dic
     `client` is anything with `.post(url, json=...)`: httpx, requests, or
     FastAPI's TestClient, which runs the app without a server.
     """
-    # TODO(student) Exercise 3: send and time one request per patient.
-    #   - Use `to_payloads` to get a request body for each row in `frame`.
-    #   - Post each body to `url` with `client.post`. Use `time.perf_counter()`
-    #     to measure each request in milliseconds, and keep the times in a list.
-    #   - Count responses whose `status_code` is not 200; these requests failed.
-    #   - Measure the wall clock time of the whole loop.
-    #   - Use `statistics.quantiles` to calculate p50 and p95 from the times.
-    # Return a dict with mode ("online"), rows, wall_clock_s, rows_per_second,
-    # p50_ms, p95_ms, max_ms and failed.
-    # Reference: https://docs.python.org/3/library/statistics.html#statistics.quantiles
-    return {"mode": "online", "rows": 0, "wall_clock_s": 0.0,
-            "rows_per_second": 0.0, "p50_ms": 0.0, "p95_ms": 0.0, "max_ms": 0.0,
-            "failed": 0}
+    payloads = to_payloads(frame)
+    times_ms: list[float] = []
+    failed = 0
+
+    loop_start = time.perf_counter()
+    for body in payloads:
+        start = time.perf_counter()
+        response = client.post(url, json=body)
+        times_ms.append((time.perf_counter() - start) * 1000)
+        if response.status_code != 200:
+            failed += 1
+    elapsed = time.perf_counter() - loop_start
+
+    # n=100 gives the 1st..99th percentiles: index 49 is p50, index 94 is p95.
+    # "inclusive" keeps the cut points inside the observed range.
+    percentiles = statistics.quantiles(times_ms, n=100, method="inclusive")
+    return {
+        "mode": "online",
+        "rows": len(payloads),
+        "wall_clock_s": round(elapsed, 4),
+        "rows_per_second": round(len(payloads) / elapsed, 1),
+        "p50_ms": round(percentiles[49], 2),
+        "p95_ms": round(percentiles[94], 2),
+        "max_ms": round(max(times_ms), 2),
+        "failed": failed,
+    }
 
 
 def format_comparison(batch: dict, online: dict) -> str:

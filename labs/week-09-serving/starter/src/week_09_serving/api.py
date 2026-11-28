@@ -15,8 +15,8 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from .config import load_settings
-from .inference import payload_to_frame, validate_payload  # noqa: F401 -- Exercise 2
-from .schemas import FEATURE_COLUMNS, SCHEMA_VERSION  # noqa: F401
+from .inference import payload_to_frame, validate_payload
+from .schemas import FEATURE_COLUMNS, SCHEMA_VERSION
 
 
 class PredictionRequest(BaseModel):
@@ -95,54 +95,56 @@ def create_app() -> FastAPI:
     # line below with a FastAPI path operation decorator: the HTTP method in lower case, the
     # path, and HealthResponse as the response model. Then replace each `...` in the function.
     # Reference: https://fastapi.tiangolo.com/tutorial/first-steps/
-    # @app.<fill in>(<fill in>, response_model=<fill in>)
+    @app.get("/health", response_model=HealthResponse)
     def health() -> HealthResponse:
         """503 until the model is loaded, so a readiness probe sends no traffic to this pod."""
-        if ...:  # no model is loaded
-            raise HTTPException(status_code=..., detail=...)  # the detail includes "not ready"
+        if app.state.model is None:  # no model is loaded
+            raise HTTPException(status_code=503, detail="not ready: model not loaded")
 
+        info = app.state.build_info
         return HealthResponse(
-            status=...,  # "ok"
-            model_version=...,  # this field and the next two come from `build_info`
-            run_id=...,
-            gate_verdict=...,
-            schema_version=...,
-            model_source=...,  # `build_info` calls it "source"
+            status="ok",
+            model_version=info.get("model_version"),
+            run_id=info.get("run_id"),
+            gate_verdict=info.get("gate_verdict"),
+            schema_version=SCHEMA_VERSION,
+            model_source=info.get("source"),
         )
 
     # TODO(student) Exercise 2, step 3: make `predict` the POST /predict endpoint, with
     # PredictionResponse as the response model, as for `health` above. Then replace each `...`.
     # Reference: https://fastapi.tiangolo.com/tutorial/body/
-    # @app.<fill in>(<fill in>, response_model=<fill in>)
+    @app.post("/predict", response_model=PredictionResponse)
     def predict(request: PredictionRequest) -> PredictionResponse:
         """Score one patient. FastAPI has checked the types; the contract checks the values."""
         if app.state.model is None:
             raise HTTPException(status_code=503, detail="model not loaded")
 
         # `predict_one` in inference.py runs the same steps for `make predict`.
-        payload = ...  # the request as a dict
-        report = ...  # the contract's report on `payload`, from `validate_payload`
+        payload = request.model_dump()
+        report = validate_payload(payload)
 
         # A request that breaks the contract never reaches the model.
-        if ...:  # the report did not pass
+        if not report["passed"]:
             raise HTTPException(
-                status_code=...,
+                status_code=422,
                 detail={
                     "message": "payload failed the model-input contract",
-                    "schema_version": ...,
-                    "failures": ...,  # the report's `by_check`
+                    "schema_version": SCHEMA_VERSION,
+                    "failures": report["by_check"],
                 },
             )
 
-        frame = ...  # `payload_to_frame`, with FEATURE_COLUMNS in that order
+        # float64 turns a null into NaN, which the model's imputer fills in.
+        frame = payload_to_frame(payload)[list(FEATURE_COLUMNS)].astype("float64")
         # `predict_proba` gives one row per patient and one column per class. Take class 1
         # (diabetes) of the only row, as a float.
-        probability = ...
+        probability = float(app.state.model.predict_proba(frame)[0][1])
         return PredictionResponse(
-            prediction=...,  # 1 when `probability` is at least 0.5, otherwise 0
-            probability=...,  # rounded to 4 decimals
-            model_version=...,  # from `build_info`
-            schema_version=...,
+            prediction=int(probability >= 0.5),
+            probability=round(probability, 4),
+            model_version=app.state.build_info.get("model_version"),
+            schema_version=SCHEMA_VERSION,
         )
 
     return app

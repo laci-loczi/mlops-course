@@ -7,41 +7,41 @@ metadata:
   labels:
     app: diabetes-api        # a label on the Deployment itself, not on its pods
 spec:
-  replicas: <fill in>        # enough pods that one can stop while another serves
+  replicas: 2        # enough pods that one can stop while another serves
   selector:
     matchLabels:
-      app: <fill in>         # the same value as the pods' label in template.metadata.labels below
+      app: diabetes-api         # the same value as the pods' label in template.metadata.labels below
   template:                  # the pod that Kubernetes creates `replicas` times
     metadata:
       labels:
-        app: <fill in>       # the pods' label from k8s/README.md; `make k8s-status` selects by it
+        app: diabetes-api       # the pods' label from k8s/README.md; `make k8s-status` selects by it
     spec:
       containers:
         - name: api
           image: diabetes-api:local
-          imagePullPolicy: <fill in>       # the image is copied onto the node, so never pull it
+          imagePullPolicy: IfNotPresent       # the image is copied onto the node, so never pull it
           ports:
             - containerPort: 8000
-              name: <fill in>              # a name for this port; the probes and service.yaml use it
+              name: http              # a name for this port; the probes and service.yaml use it
 
           # While readiness fails, the Service sends the pod no traffic.
           readinessProbe:
             httpGet:
-              path: <fill in>              # the route in api.py that says whether the model is loaded
-              port: <fill in>              # the port name you gave under ports above
-            initialDelaySeconds: <fill in> # seconds before the first probe
-            periodSeconds: <fill in>       # seconds between probes
-            failureThreshold: <fill in>    # failed probes in a row before it gives up
+              path: /health              # the route in api.py that says whether the model is loaded
+              port: http              # the port name you gave under ports above
+            initialDelaySeconds: 5 # seconds before the first probe
+            periodSeconds: 5       # seconds between probes
+            failureThreshold: 3    # failed probes in a row before it gives up
 
           # When liveness fails, Kubernetes restarts the container, so it must give up later than
           # readiness. A probe gives up after initialDelaySeconds + periodSeconds × failureThreshold.
           livenessProbe:
             httpGet:
-              path: <fill in>              # the same route as the readiness probe above
-              port: <fill in>              # the port name you gave under ports above
-            initialDelaySeconds: <fill in> # these three must give up later than readiness's three
-            periodSeconds: <fill in>
-            failureThreshold: <fill in>
+              path: /health              # the same route as the readiness probe above
+              port: http              # the port name you gave under ports above
+            initialDelaySeconds: 20 # these three must give up later than readiness's three
+            periodSeconds: 10
+            failureThreshold: 3
 
           env:
             - name: MODEL_PATH
