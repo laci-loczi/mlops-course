@@ -2,28 +2,34 @@
 # Check it with `make release-check`.
 
 model:
-  candidate: <fill in>   # the store version to release (`make store-list`)
-  replaces: <fill in>    # the store version that serves now
+  candidate: v2   # the store version to release (`make store-list`)
+  replaces: v1    # the store version that serves now
 
 strategy: canary  # chosen in the lecture: the lab's platform cannot store shadow answers
 
 canary:
-  percent: <fill in>     # the canary percentage: the percentage of requests the candidate gets, a whole number from 1 to 50
+  percent: 10     # the canary percentage: the percentage of requests the candidate gets, a whole number from 1 to 50
 
 smoke:
   # the smoke test's behaviour check: how far apart the probabilities for the clearly
   # ill and the healthy test patient must be, a number between 0 and 1
-  min_probability_spread: <fill in>
+  min_probability_spread: 0.3
 
 load:
-  expected_rps: <fill in>     # requests per second you expect at the busiest hour
-  max_p95_ms: <fill in>       # the p95 latency the service must stay under at that load
-  max_error_rate: <fill in>   # the share of failed requests you accept, between 0 and 1
+  expected_rps: 2             # requests per second you expect at the busiest hour
+  max_p95_ms: 200             # the p95 latency the service must stay under at that load
+  max_error_rate: 0.01        # the share of failed requests you accept, between 0 and 1
 
 promote:
   when:
-    - <fill in>   # one condition per line that must hold before the candidate gets 100%
+    - The smoke test passed against the canary revision before it got traffic.
+    - The canary ran for at least 7 days at its percentage with no rollback condition hit.
+    - The canary's HTTP 5xx rate stays under 1% and its p95 latency under 200 ms, like v1's.
+    - The canary's share of positive predictions stays within 5 percentage points of v1's.
 
 rollback:
   when:
-    - <fill in>   # one condition per line that makes you roll back; add lines as needed
+    - The canary's HTTP 5xx rate goes above 1% over any 15 minutes.
+    - The canary's p95 latency goes above 200 ms over any 15 minutes.
+    - The canary's share of positive predictions differs from v1's by more than 10 percentage points over a day.
+    - /health on the canary reports a store version or gate verdict other than the release plan's.
