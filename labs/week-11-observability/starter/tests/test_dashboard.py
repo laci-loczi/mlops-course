@@ -131,7 +131,6 @@ def test_the_provider_points_at_the_directory_the_dashboards_are_mounted_in():
 # ── What the dashboard has to cover ──────────────────────────────────────────
 
 
-@pytest.mark.skip(reason="Exercise 3: add the Predictions by outcome panel in Grafana")
 def test_the_syllabus_panels_exist():
     """Request rate, error rate, latency and predictions by outcome each have a panel."""
     titles = " ".join(

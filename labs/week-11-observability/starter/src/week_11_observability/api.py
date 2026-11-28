@@ -173,9 +173,8 @@ def create_app(registry: CollectorRegistry | None = None) -> FastAPI:
         report = validate_payload(payload)
         if not report["passed"]:
             # Label by check name, never by the value. A 422 does not count against the SLO.
-            # TODO(student) Exercise 1: count the violation on `metrics["violations"]`.
-            # `report["by_check"]` maps a check name to how many times it failed.
-            # Use the check name as the label, never the value that failed.
+            for check, count in report["by_check"].items():
+                metrics["violations"].labels(check=check).inc(count)
             # name the field and the check, so the caller can fix the request
             raise HTTPException(
                 status_code=422,
@@ -190,9 +189,9 @@ def create_app(registry: CollectorRegistry | None = None) -> FastAPI:
         probability = float(app.state.model.predict_proba(frame)[0, 1])
 
         # two signals about the model rather than the server
-        # TODO(student) Exercise 1: count the prediction on `metrics["predictions"]`,
-        # labelled by outcome ("positive" or "negative"), and observe the
-        # probability on `metrics["score"]`.
+        outcome = "positive" if probability >= 0.5 else "negative"
+        metrics["predictions"].labels(outcome=outcome).inc()
+        metrics["score"].observe(probability)
 
         return PredictionResponse(
             prediction=int(probability >= 0.5),

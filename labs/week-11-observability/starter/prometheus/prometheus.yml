@@ -21,10 +21,12 @@ scrape_configs:
     static_configs:
       - targets: ["localhost:9090"]
 
-  # TODO(student) Exercise 2: add a job named `diabetes-api` that scrapes the API container.
-  #   * target: the Compose service name and port, `api:8000`. `localhost` here is the
-  #     Prometheus container itself, so the target would stay down.
-  #   * `metrics_path: /metrics` and a `scrape_interval` of 5s, so you can watch the
-  #     target go from down to up.
-  #   * a target label `service: diabetes-api`.
-  # The target is down until `make api-up` starts the API container.
+  # The API container. `api` is its Compose service name: `localhost` here would be the
+  # Prometheus container itself. The target is down until `make api-up` starts the API.
+  - job_name: diabetes-api
+    metrics_path: /metrics
+    scrape_interval: 5s
+    static_configs:
+      - targets: ["api:8000"]
+        labels:
+          service: diabetes-api
