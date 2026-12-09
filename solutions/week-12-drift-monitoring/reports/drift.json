@@ -1,0 +1,125 @@
+{
+  "action": "open a ticket. Investigate during working hours: which feature, how much, since when, and did anything upstream change. Check the proxy, the contract-violation rate, and whether ONE feature moved or all of them (all of them usually means a broken pipeline, not a changing world). Do NOT retrain automatically \u2014 see drift_with_degradation for why.",
+  "computed_at": 1786706307.463438,
+  "current": {
+    "age_seconds": null,
+    "rows": 720,
+    "window_rows": 2000
+  },
+  "degradation": null,
+  "drifted_count": 2,
+  "drifted_gated_count": 1,
+  "evidently_share": 0.375,
+  "evidently_share_count": 3.0,
+  "evidently_share_threshold": 0.5,
+  "features": [
+    {
+      "column": "glucose",
+      "drifted": true,
+      "gated": true,
+      "method": "psi",
+      "method_used": "psi",
+      "smaller_is_drift": false,
+      "threshold": 0.22,
+      "value": 0.23579790873512105
+    },
+    {
+      "column": "insulin",
+      "drifted": true,
+      "gated": false,
+      "method": "psi",
+      "method_used": "psi",
+      "smaller_is_drift": false,
+      "threshold": 0.2,
+      "value": 0.22261905255723016
+    },
+    {
+      "column": "pregnancies",
+      "drifted": false,
+      "gated": false,
+      "method": "psi",
+      "method_used": "psi",
+      "smaller_is_drift": false,
+      "threshold": 0.2,
+      "value": 0.10769776998571964
+    },
+    {
+      "column": "blood_pressure",
+      "drifted": false,
+      "gated": false,
+      "method": "psi",
+      "method_used": "psi",
+      "smaller_is_drift": false,
+      "threshold": 0.2,
+      "value": 0.1334512372060262
+    },
+    {
+      "column": "skin_thickness",
+      "drifted": false,
+      "gated": false,
+      "method": "psi",
+      "method_used": "psi",
+      "smaller_is_drift": false,
+      "threshold": 0.2,
+      "value": 0.06780742332309207
+    },
+    {
+      "column": "bmi",
+      "drifted": false,
+      "gated": false,
+      "method": "psi",
+      "method_used": "psi",
+      "smaller_is_drift": false,
+      "threshold": 0.2,
+      "value": 0.19092730870645938
+    },
+    {
+      "column": "diabetes_pedigree",
+      "drifted": false,
+      "gated": false,
+      "method": "psi",
+      "method_used": "psi",
+      "smaller_is_drift": false,
+      "threshold": 0.2,
+      "value": 0.02268736271612307
+    },
+    {
+      "column": "age",
+      "drifted": false,
+      "gated": false,
+      "method": "psi",
+      "method_used": "psi",
+      "smaller_is_drift": false,
+      "threshold": 0.2,
+      "value": 0.10059326500223319
+    }
+  ],
+  "features_total": 8,
+  "min_samples": 500,
+  "model": {
+    "gate_verdict": "GO",
+    "model_family": null,
+    "run_id": "d3c482d8957640da9ad7b3d6af6ebff2"
+  },
+  "n_current": 720,
+  "n_reference": 288,
+  "proxy": {
+    "max_absolute_deviation": 0.1,
+    "reference_positive_rate": 0.2674,
+    "window": "6h"
+  },
+  "reasons": [
+    "glucose: psi=0.2358 > 0.22 (gated)"
+  ],
+  "reference": {
+    "dataset_md5": "a8fd7b4f0d6d1bc4e378a8f76c5fff0c",
+    "description": "the 75% training split of measurements.csv v2, restricted to the rows the model-input contract would admit \u2014 i.e. exactly the population the API can actually score (288 of 576 rows)",
+    "path": "data/processed/train.csv",
+    "rows": 288
+  },
+  "schema": "drift-report/1",
+  "service": "diabetes-api",
+  "severity": "ticket",
+  "verdict": "DRIFT",
+  "window_age_seconds": null
+}

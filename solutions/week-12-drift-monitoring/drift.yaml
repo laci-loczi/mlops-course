@@ -1,0 +1,116 @@
+# The drift policy: what the monitor compares, how, and what each verdict means.
+# `load_policy` in src/week_12_drift_monitoring/drift_policy.py checks this file on every run.
+service: diabetes-api
+
+# The window the current traffic is compared with, pinned to the dataset version
+# the champion was trained on (the md5 in data/measurements.csv.dvc). Only the rows
+# the input contract admits are used, because the API can score only those.
+reference:
+  path: data/processed/train.csv
+  dataset_md5: a8fd7b4f0d6d1bc4e378a8f76c5fff0c
+  description: >-
+    the 75% training split of measurements.csv v2, only the rows the input
+    contract admits (288 of 576)
+
+current:
+  # Below this many rows the verdict is INSUFFICIENT. Below 500 rows, glucose psi
+  # on clean and on drifted traffic overlaps, so no threshold can separate them.
+  min_samples: 500
+  # How many of the most recent prediction-log rows the monitor compares.
+  window_rows: 2000
+
+# One entry per model feature. A gated feature can change the verdict; the others
+# are only reported. The method is named, because Evidently's default test changes
+# with the size of the reference window.
+features:
+  # Gated: only glucose separates clean traffic (psi up to 0.2042) from drifted
+  # traffic (from 0.2403). 0.22 is in the gap.
+  - column: glucose
+    method: psi
+    threshold: 0.22
+    gated: true
+    note: >-
+      the strongest single predictor in this model, the axis the cohort
+      simulation shifts (mean 113.3 -> 136.7 on admissible rows), and the only
+      feature whose signal clears its own noise floor at this window size
+
+  # Report-only: 0.20 is above every feature's psi on clean traffic.
+  - column: insulin
+    method: psi
+    threshold: 0.20
+    gated: false
+  - column: pregnancies
+    method: psi
+    threshold: 0.20
+    gated: false
+  - column: blood_pressure
+    method: psi
+    threshold: 0.20
+    gated: false
+  - column: skin_thickness
+    method: psi
+    threshold: 0.20
+    gated: false
+  - column: bmi
+    method: psi
+    threshold: 0.20
+    gated: false
+  - column: diabetes_pedigree
+    method: psi
+    threshold: 0.20
+    gated: false
+  - column: age
+    method: psi
+    threshold: 0.20
+    gated: false
+
+# Whether performance fell, measured on labelled windows (`make drift-impact`).
+# ROC-AUC, not F1: F1 depends on the share of positives, which differs between windows.
+degradation:
+  primary_metric: roc_auc
+  # Clean traffic changed ROC-AUC by +0.0028, drifted traffic by -0.0711.
+  min_drop: 0.03
+  also_report: [f1, accuracy, precision, recall, selection_rate]
+
+# The share of predicted positives, which needs no labels and no prediction log.
+# PredictionMixShift in prometheus/rules/drift.yml uses these values.
+proxy:
+  reference_positive_rate: 0.2674
+  # Clean traffic moved the share by 0.089, drifted traffic by 0.147.
+  max_absolute_deviation: 0.10
+  window: 6h
+
+# The share of drifted features is reported next to the verdict, never used as it.
+summary:
+  report_share: true
+  drift_share_threshold: 0.5
+
+# What each verdict means. Drift alone opens a ticket and never pages: at 03:00
+# nobody can change a population. `load_policy` refuses a policy that pages on drift alone.
+actions:
+  insufficient:
+    severity: none
+    action: >-
+      nothing. Fewer than min_samples rows: we could not look. Do not read this as health.
+  no_drift:
+    severity: none
+    action: nothing. The distributions agree, within the threshold we calibrated.
+  drift:
+    severity: ticket
+    action: >-
+      open a ticket. In working hours, check which feature moved, since when, and
+      whether anything upstream changed. All features at once usually means a broken
+      pipeline. Do not retrain automatically.
+  drift_with_degradation:
+    severity: page
+    action: >-
+      page. The inputs moved and the model got worse on labelled data. Roll back to
+      the previous model version (Week 10) first, because that needs no labels; then
+      decide about retraining.
+
+# How old a drift report may be before DriftReportStale fires.
+# The clock alerts in prometheus/rules/drift.yml use these values.
+staleness:
+  expected_every: 24h
+  max_age: 26h
+  severity: ticket

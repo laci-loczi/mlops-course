@@ -47,8 +47,8 @@ The following table details the theoretical lectures, practical laboratory exerc
 | **Week 10** | **Rollout Strategies:** Declarative deployment with KServe. Canary/blue-green deployments, gradual rollouts, rollbacks, smoke testing, and basic load testing. | **KServe InferenceService:** First KServe model deployment, managing multiple model revisions, traffic splitting (e.g., 90/10), and endpoint testing. | **HW2 due** |
 | **Week 11** | **Observability:** Metrics, SLI, SLO, and alerting. Differences between logs/metrics/traces. Avoiding alert fatigue. | **Prometheus & Grafana:** Metric collection, dashboard creation (latency, RPS, error rate), and basic alerting rules. | **HW4 out** (the last homework) |
 | **Week 12** | **Drift & Degradation:** Data drift vs. concept drift. Monitoring strategies, proxy metrics, and reaction protocols (retraining triggers, rollbacks). | **Drift Reporting:** Evidently (or custom stats), documenting drift signals, adding drift alerts, and optional retraining triggers. | **HW3 due** |
-| **Week 13** | **Governance & Responsible AI:** Auditability, evidence requirements, Model Cards, incident management, postmortems, and kill-switches. A short revision for the ZH. | **Model Cards & Incidents:** Filling out a Model Card template. Simulating an incident (drifting metric) and the resulting decision process. A short lab done at home, due Sunday 13 December. | **ZH (written test):** Wed 2 Dec, 12:15, IL108, in the lab slot |
-| **Week 14** | **Course Summary & LLMOps:** The whole lifecycle in one picture; refusals vs. records; cloud alternatives (e.g., Azure ML) and what they cannot decide for you; an outlook on operating LLM-based systems — which of the thirteen mechanisms survive when the model is somebody else's. | **No lab.** Online week. | **HW4 due** |
+| **Week 13** | **ZH preparation:** What the written test covers, its format, and a few worked exercises. | **No lab.** The written test (ZH) takes place in the lab slot. | **ZH (written test):** Wed 2 Dec, 12:15, IL108, in the lab slot |
+| **Week 14** | **To be announced.** The materials for this week are being revised and will be published later. | **No lab.** Online week. | **HW4 due** |
 
 ---
 
@@ -60,7 +60,7 @@ This is a **mid-semester-grade** subject.
 
 All three must be met — they are thresholds, not weights, and failing any one of them fails the semester:
 
-1. **Labs — 70% completed.** Of the 13 laboratory exercises, at least **10** must be completed successfully. If exercises are cancelled because of a mid-week public holiday or teaching break, the threshold moves with the count: **12 labs → 9**, **11 labs → 8**.
+1. **Labs — 70% completed.** Of the 12 laboratory exercises (Weeks 1–12), at least **9** must be completed successfully. If exercises are cancelled because of a mid-week public holiday or teaching break, the threshold moves with the count: **11 labs → 8**, **10 labs → 7**.
 2. **Homework — at least 3 of the 4** small assignments at a satisfactory level, each individually scoring **at least 50%** of its available points.
 3. **Written test (ZH) — at least 50%** of the available points.
 

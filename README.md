@@ -147,10 +147,7 @@ stays up, and there is **no new service and no new port** — because the drift 
 rather than a server. It does add one substantial Python dependency (`evidently`), and it is declared
 in a dependency **group**.
 
-**Week 13 adds one container.** Alertmanager on **5570**, pinned in `compose.yaml`, with `amtool` inside it — so there is no new host tool either. Governance turns out to
-be `hashlib`, `json`, string formatting and YAML: `uv.lock` moves by the project name and nothing else. The cluster stays down.
-
-**Week 14 has no lab.** The lecture is a summary and an LLMOps outlook. The written test (ZH) is on Wednesday 2 December, in the Week 13 lab slot, and its revision guide is `docs/exam-revision.md`, published in Week 11.
+**Weeks 13 and 14 have no lab.** The written test (ZH) is on Wednesday 2 December, in the Week 13 lab slot, and its revision guide is `docs/exam-revision.md`, published in Week 11.
 
 Python itself is installed for you by `uv`. Windows, macOS, and Linux are all supported.
 
