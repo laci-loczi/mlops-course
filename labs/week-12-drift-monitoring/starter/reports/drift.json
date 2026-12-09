@@ -1,0 +1,126 @@
+{
+  "action": "nothing. The distributions agree, within the threshold we calibrated.",
+  "computed_at": 1796808422.945298,
+  "current": {
+    "age_seconds": null,
+    "rows": 720,
+    "window_rows": 2000
+  },
+  "degradation": null,
+  "drifted_count": 1,
+  "drifted_gated_count": 0,
+  "evidently_share": 0.375,
+  "evidently_share_count": 3.0,
+  "evidently_share_threshold": 0.5,
+  "features": [
+    {
+      "column": "glucose",
+      "drifted": false,
+      "gated": true,
+      "method": "psi",
+      "method_used": "psi",
+      "smaller_is_drift": false,
+      "threshold": 0.24,
+      "value": 0.23579790873512105
+    },
+    {
+      "column": "insulin",
+      "drifted": true,
+      "gated": false,
+      "method": "psi",
+      "method_used": "psi",
+      "smaller_is_drift": false,
+      "threshold": 0.2,
+      "value": 0.22261905255723016
+    },
+    {
+      "column": "pregnancies",
+      "drifted": false,
+      "gated": false,
+      "method": "psi",
+      "method_used": "psi",
+      "smaller_is_drift": false,
+      "threshold": 0.2,
+      "value": 0.10769776998571964
+    },
+    {
+      "column": "blood_pressure",
+      "drifted": false,
+      "gated": false,
+      "method": "psi",
+      "method_used": "psi",
+      "smaller_is_drift": false,
+      "threshold": 0.2,
+      "value": 0.1334512372060262
+    },
+    {
+      "column": "skin_thickness",
+      "drifted": false,
+      "gated": false,
+      "method": "psi",
+      "method_used": "psi",
+      "smaller_is_drift": false,
+      "threshold": 0.2,
+      "value": 0.06780742332309207
+    },
+    {
+      "column": "bmi",
+      "drifted": false,
+      "gated": false,
+      "method": "psi",
+      "method_used": "psi",
+      "smaller_is_drift": false,
+      "threshold": 0.2,
+      "value": 0.19092730870645938
+    },
+    {
+      "column": "diabetes_pedigree",
+      "drifted": false,
+      "gated": false,
+      "method": "psi",
+      "method_used": "psi",
+      "smaller_is_drift": false,
+      "threshold": 0.2,
+      "value": 0.02268736271612307
+    },
+    {
+      "column": "age",
+      "drifted": false,
+      "gated": false,
+      "method": "psi",
+      "method_used": "psi",
+      "smaller_is_drift": false,
+      "threshold": 0.2,
+      "value": 0.10059326500223319
+    }
+  ],
+  "features_total": 8,
+  "min_samples": 500,
+  "model": {
+    "gate_verdict": "GO",
+    "model_family": null,
+    "run_id": "d393c2d9588147c98e89f1d1742d60c2"
+  },
+  "n_current": 720,
+  "n_reference": 288,
+  "proxy": {
+    "max_absolute_deviation": 0.1,
+    "reference_positive_rate": 0.2674,
+    "window": "6h"
+  },
+  "reasons": [
+    "no gated feature crossed its threshold (glucose)",
+    "report-only features that did move: insulin=0.2226"
+  ],
+  "reference": {
+    "dataset_md5": "a8fd7b4f0d6d1bc4e378a8f76c5fff0c",
+    "description": "the 75% training split of measurements.csv v2",
+    "path": "data\\processed\\train.csv",
+    "rows": 288
+  },
+  "schema": "drift-report/1",
+  "service": "diabetes-api",
+  "severity": "none",
+  "verdict": "NO_DRIFT",
+  "window_age_seconds": null
+}
